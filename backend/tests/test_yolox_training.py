@@ -5,7 +5,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
+torch = pytest.importorskip(
+    "torch",
+    reason="YOLOX training tests require the optional training dependency",
+)
 
 from app.training.dataset import (
     YoloRetailDataset,
