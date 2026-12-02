@@ -29,6 +29,15 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 10 * 1024 * 1024
     max_request_body_bytes: int = 12 * 1024 * 1024
 
+    @field_validator("model_input_size")
+    @classmethod
+    def ensure_model_input_matches_yolox_strides(cls, value: int) -> int:
+        # YOLOX builds prediction grids at strides 8, 16, and 32. A fixed input
+        # size must be divisible by the largest stride to keep those grids aligned.
+        if value <= 0 or value % 32 != 0:
+            raise ValueError("model_input_size must be a positive multiple of 32.")
+        return value
+
     @field_validator("detection_confidence", "nms_iou_threshold")
     @classmethod
     def ensure_probability_threshold(cls, value: float) -> float:
