@@ -31,7 +31,7 @@ def test_valid_jpeg_upload() -> None:
         ("shelf.jpg", "image/png", PNG),
         ("shelf.jpg", "image/jpeg", PNG),
         ("shelf.jpg", "image/jpeg", b"not-an-image"),
-        ("shelf.jpg", "image/jpeg", b"\\xff\\xd8\\xffnot-a-valid-jpeg"),
+        ("shelf.jpg", "image/jpeg", b"\xff\xd8\xffnot-a-valid-jpeg"),
         ("shelf.jpg", "image/jpeg", b"x" * (10 * 1024 * 1024 + 1)),
     ],
     ids=[
@@ -101,6 +101,7 @@ def test_custom_upload_limit_rejects_payload_above_boundary() -> None:
         validate_image_upload("shelf.jpg", "image/jpeg", JPEG, max_bytes=len(JPEG) - 1)
 
 
-def test_custom_upload_limit_must_be_positive() -> None:
-    with pytest.raises(ValueError, match="positive number"):
-        validate_image_upload("shelf.jpg", "image/jpeg", JPEG, max_bytes=0)
+@pytest.mark.parametrize("max_bytes", [0, -1, True, 1.5, "10", None])
+def test_custom_upload_limit_must_be_a_positive_integer(max_bytes) -> None:
+    with pytest.raises(ValueError, match="positive integer number of bytes"):
+        validate_image_upload("shelf.jpg", "image/jpeg", JPEG, max_bytes=max_bytes)

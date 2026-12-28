@@ -34,8 +34,8 @@ def validate_image_upload(
     *,
     max_bytes: int = MAX_IMAGE_BYTES,
 ) -> None:
-    if max_bytes < 1:
-        raise ValueError("Image upload limit must be a positive number of bytes.")
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
+        raise ValueError("Image upload limit must be a positive integer number of bytes.")
 
     extension = Path(filename or "").suffix.lower()
     if content_type not in ALLOWED_MIME_TYPES:
